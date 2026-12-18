@@ -14,6 +14,7 @@ namespace OneSTools.EventLog.Exporter.Core
     {
         private readonly int _collectedFactor;
         private readonly bool _loadArchive;
+        private readonly CheckpointMode _checkpointMode;
 
         // Exporter settings
         private readonly string _logFolder;
@@ -45,6 +46,7 @@ namespace OneSTools.EventLog.Exporter.Core
             _writingMaxDop = settings.WritingMaxDop;
             _collectedFactor = settings.CollectedFactor;
             _loadArchive = settings.LoadArchive;
+            _checkpointMode = settings.CheckpointMode;
             _timeZone = settings.TimeZone;
             _readingTimeout = settings.ReadingTimeout;
             _skipEventsBeforeDate = settings.SkipEventsBeforeDate;
@@ -63,6 +65,7 @@ namespace OneSTools.EventLog.Exporter.Core
             _writingMaxDop = configuration.GetValue("Exporter:WritingMaxDegreeOfParallelism", 1);
             _collectedFactor = configuration.GetValue("Exporter:CollectedFactor", 2);
             _loadArchive = configuration.GetValue("Exporter:LoadArchive", false);
+            _checkpointMode = configuration.GetValue("Exporter:CheckpointMode", CheckpointMode.Legacy);
             _readingTimeout = configuration.GetValue("Exporter:ReadingTimeout", 1);
             _skipEventsBeforeDate = configuration.GetValue("Exporter:SkipEventsBeforeDate", DateTime.MinValue);
 
@@ -204,14 +207,14 @@ namespace OneSTools.EventLog.Exporter.Core
             {
                 var position = await _storage.ReadEventLogPositionAsync(cancellationToken);
 
+                var lgpFilePath = CheckpointPolicy.Resolve(_checkpointMode, _logFolder, position);
+
                 if (position != null)
                 {
-                    var lgpFilePath = Path.Combine(_logFolder, position.FileName);
-
-                    if (!File.Exists(lgpFilePath))
+                    if (lgpFilePath == null)
                     {
                         _logger?.LogWarning(
-                            $"Lgp file ({lgpFilePath}) doesn't exist. The reading will be started from the first found file");
+                            $"Lgp file ({Path.Combine(_logFolder, position.FileName)}) doesn't exist. The reading will be started from the first found file");
                     }
                     else
                     {

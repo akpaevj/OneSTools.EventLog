@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework Condition="'$(TestFramework)' == ''">net5.0</TargetFramework>
+    <TargetFramework Condition="'$(TestFramework)' != ''">$(TestFramework)</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../OneSTools.EventLog.Exporter.Core/CheckpointPolicy.cs" Link="CheckpointPolicy.cs" />
+    <Compile Include="../../OneSTools.EventLog.Exporter.Core/EventLogPosition.cs" Link="EventLogPosition.cs" />
+  </ItemGroup>
+</Project>
