@@ -24,6 +24,7 @@ namespace OneSTools.EventLog.Exporter.Manager
         // ClickHouse
         private readonly string _connectionString;
         private readonly bool _loadArchive;
+        private readonly CheckpointMode _checkpointMode;
         private readonly ILogger<ExportersManager> _logger;
         private readonly int _maximumRetries;
 
@@ -56,6 +57,7 @@ namespace OneSTools.EventLog.Exporter.Manager
             _writingMaxDop = configuration.GetValue("Exporter:WritingMaxDegreeOfParallelism", 1);
             _collectedFactor = configuration.GetValue("Exporter:CollectedFactor", 2);
             _loadArchive = configuration.GetValue("Exporter:LoadArchive", false);
+            _checkpointMode = configuration.GetValue("Exporter:CheckpointMode", CheckpointMode.Legacy);
             _readingTimeout = configuration.GetValue("Exporter:ReadingTimeout", 1);
             _skipEventsBeforeDate = configuration.GetValue("Exporter:SkipEventsBeforeDate", DateTime.MinValue);
 
@@ -168,6 +170,7 @@ namespace OneSTools.EventLog.Exporter.Manager
                             LogFolder = logFolder,
                             CollectedFactor = _collectedFactor,
                             LoadArchive = _loadArchive,
+                            CheckpointMode = _checkpointMode,
                             Portion = _portion,
                             ReadingTimeout = _readingTimeout,
                             TimeZone = _timeZone,

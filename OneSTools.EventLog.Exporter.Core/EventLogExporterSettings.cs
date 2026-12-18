@@ -11,6 +11,7 @@ namespace OneSTools.EventLog.Exporter.Core
         public int WritingMaxDop { get; set; } = 1;
         public int CollectedFactor { get; set; } = 2;
         public int ReadingTimeout { get; set; } = 1;
+        public CheckpointMode CheckpointMode { get; set; } = CheckpointMode.Legacy;
         public bool LoadArchive { get; set; } = false;
         public DateTime SkipEventsBeforeDate { get; set; }
     }
